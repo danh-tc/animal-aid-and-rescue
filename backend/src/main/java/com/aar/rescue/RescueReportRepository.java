@@ -11,6 +11,8 @@ public interface RescueReportRepository extends JpaRepository<RescueReport, Long
 
     boolean existsByCode(String code);
 
+    java.util.Optional<RescueReport> findByCode(String code);
+
     long countByReporterPhoneAndCreatedAtAfter(String phone, OffsetDateTime after);
 
     Page<RescueReport> findByStatus(ReportStatus status, Pageable pageable);

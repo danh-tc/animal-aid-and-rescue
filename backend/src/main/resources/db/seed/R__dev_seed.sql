@@ -20,7 +20,7 @@ INSERT INTO vet_clinics (id, name, address, phone) VALUES
 
 INSERT INTO rescue_reports (id, code, reporter_name, reporter_phone, location_text, description, status, handled_by, created_at, handled_at) VALUES
   (1,  'BC-7K2M9Q', 'Hoàng Anh',  '0911000001', 'Gần chợ Bến Thành, Quận 1',      'Chó con bị thương ở chân sau, nằm cạnh sạp trái cây', 'NEW',       NULL, now() - interval '2 hours', NULL),
-  (2,  'BC-H4T8WX', 'Mai Linh',   '0911000002', 'Công viên Gia Định, Gò Vấp',     'Mèo gầy, mắt bị đổ ghèn, có vẻ bị bỏ rơi',            'NEW',       NULL, now() - interval '30 minutes', NULL),
+  (2,  'BC-H4T8WX', 'Mai Linh',   '0911000002', 'Công viên Gia Định, Gò Vấp',     'Hai mèo con gầy, mắt đổ ghèn, bị bỏ trong thùng giấy', 'NEW',       NULL, now() - interval '30 minutes', NULL),
   (3,  'BC-3PZR6N', 'Quốc Huy',   '0911000003', 'Hẻm 120 Nguyễn Trãi, Quận 5',    'Chó đen đi lạc nhiều ngày',                           'PROCESSED', 2, now() - interval '3 days', now() - interval '3 days'),
   (4,  'BC-9VDL2F', 'Thanh Trúc', '0911000004', 'Khu chung cư Sky, Quận 2',       'Hai mèo con trong thùng giấy',                        'PROCESSED', 2, now() - interval '10 days', now() - interval '10 days'),
   (5,  'BC-M6Y3JA', 'Ẩn danh',    '0911000005', 'Không rõ',                       'Nội dung không liên quan',                            'INVALID',   3, now() - interval '5 days', now() - interval '5 days'),
@@ -211,6 +211,81 @@ INSERT INTO status_histories (entity_type, entity_id, from_status, to_status, ev
   ('PET', 10, 'IN_TREATMENT',    'IN_CARE',          'VET_REQUEST_CLOSED',   NULL, 2, now() - interval '37 days'),
   ('PET', 10, 'IN_CARE',         'LOST',             'LOST',                 'Thất lạc: sổng chuồng khi đưa đi dạo', 2, now() - interval '5 days');
 
+-- Bơ: đã khám ổn, tiêm phòng, tẩy giun, triệt sản và hết cách ly. Chỉ còn chờ xác nhận tính cách để chuyển Sẵn sàng.
+INSERT INTO rescue_reports (id, code, reporter_name, reporter_phone, location_text, description, status, handled_by, created_at, handled_at) VALUES
+  (17, 'BC-F3H8KC', 'Minh Thư', '0911000017', 'Chợ Tân Định, Quận 1', 'Chó vàng kem đi lạc quanh chợ, hiền', 'PROCESSED', 2, now() - interval '25 days', now() - interval '25 days');
+
+INSERT INTO rescue_cases (id, location_text, assigned_staff_id, status, failure_reason, created_by, created_at, closed_at) VALUES
+  (15, 'Chợ Tân Định, Quận 1', 2, 'SUCCEEDED', NULL, 2, now() - interval '25 days', now() - interval '25 days');
+
+INSERT INTO report_cases (report_id, case_id) VALUES (17, 15);
+
+INSERT INTO pets (id, code, name, species, sex, estimated_birth_date, color, description, status, area, current_location,
+                  is_vaccinated, is_dewormed, is_sterilized, temperament_ok, eligibility_checked_at, eligibility_checked_by, created_at) VALUES
+  (11, 'TH-2026-0011', 'Bơ', 'DOG', 'MALE', current_date - 420, 'Vàng kem', 'Hiền, thích chơi bóng', 'IN_CARE', 'GENERAL', 'Trung tâm', TRUE, TRUE, TRUE, FALSE, NULL, NULL, now() - interval '25 days');
+
+INSERT INTO intakes (id, pet_id, source, rescue_case_id, returned_handover_id, intake_at, reason, priority, initial_assessment, created_by) VALUES
+  (12, 11, 'RESCUE', 15, NULL, now() - interval '25 days', 'Đi lạc', 'STABLE', 'Khỏe, hơi gầy', 2);
+
+INSERT INTO vet_requests (id, pet_id, clinic_id, reason, priority, care_mode, status, diagnosis_summary, treatment_summary,
+                          total_cost, aftercare_instructions, created_by, requested_at, completed_at, health_ok) VALUES
+  (10, 11, 1, 'Khám tổng quát, tiêm phòng', 'STABLE', 'OUTPATIENT', 'COMPLETED', 'Khỏe mạnh', 'Tiêm 7 bệnh, tẩy giun, triệt sản', 1100000, 'Kiêng tắm 7 ngày', 2, now() - interval '20 days', now() - interval '18 days', TRUE);
+
+INSERT INTO care_logs (pet_id, staff_id, activity_type, weight_kg, note, logged_at) VALUES
+  (11, 2, 'AREA_CHANGE', NULL, 'Hết cách ly, chuyển khu chung', now() - interval '10 days');
+
+INSERT INTO status_histories (entity_type, entity_id, from_status, to_status, event, changed_by, changed_at) VALUES
+  ('PET', 11, NULL,           'IN_CARE',      'RESCUE_SUCCEEDED',   2, now() - interval '25 days'),
+  ('PET', 11, 'IN_CARE',      'IN_TREATMENT', 'VET_REQUEST_OPENED', 2, now() - interval '20 days'),
+  ('PET', 11, 'IN_TREATMENT', 'IN_CARE',      'VET_REQUEST_CLOSED', 2, now() - interval '18 days');
+
+-- Người nộp thứ ba cho Vàng, không có lịch sử trả thú hay hậu kiểm. Dùng cho cảnh hai nhân viên duyệt cùng lúc ở demo UC-10.
+INSERT INTO users (id, email, password_hash, full_name, phone, role, address) VALUES
+  (7, 'adopter4@aar.local', '$2a$10$J54Egu6VIscbm0Ocio7r4.y3kgC9HeCRmwjoyiw3jf0Rwt.EO/cYy', 'Lý Thanh Tâm', '0900000007', 'ADOPTER', '78 Phan Xích Long, Phú Nhuận');
+
+INSERT INTO adoption_applications (id, pet_id, applicant_id, housing_type, has_pet_experience, motivation,
+                                   status, review_note, reviewed_by, reviewed_at, submitted_at) VALUES
+  (9, 3, 7, 'HOUSE', TRUE, 'Nhà có sân, cả nhà đều thích chó và có người ở nhà cả ngày', 'PENDING', NULL, NULL, NULL, now() - interval '20 hours');
+
+-- Bin: Đặng Ngọc Mai nhận nuôi 2 tháng trước, hậu kiểm lần 1 Đạt, lần 2 đến hạn hôm nay. Dùng cho cảnh hậu kiểm Hoàn tất ở demo UC-11.
+INSERT INTO rescue_reports (id, code, reporter_name, reporter_phone, location_text, description, status, handled_by, created_at, handled_at) VALUES
+  (19, 'BC-V7N2RB', 'Kim Ngân', '0911000019', 'Công viên Lê Thị Riêng, Quận 10', 'Chó nâu trắng bị bỏ lại trong công viên', 'PROCESSED', 2, now() - interval '120 days', now() - interval '120 days');
+
+INSERT INTO rescue_cases (id, location_text, assigned_staff_id, status, failure_reason, created_by, created_at, closed_at) VALUES
+  (16, 'Công viên Lê Thị Riêng, Quận 10', 2, 'SUCCEEDED', NULL, 2, now() - interval '120 days', now() - interval '120 days');
+
+INSERT INTO report_cases (report_id, case_id) VALUES (19, 16);
+
+INSERT INTO pets (id, code, name, species, sex, estimated_birth_date, color, description, status, area, current_location,
+                  is_vaccinated, is_dewormed, is_sterilized, temperament_ok, eligibility_checked_at, eligibility_checked_by, created_at) VALUES
+  (12, 'TH-2026-0012', 'Bin', 'DOG', 'MALE', current_date - 500, 'Nâu trắng', 'Đã nhận nuôi, đang hậu kiểm', 'ADOPTED', NULL, 'Nhà chủ nuôi', TRUE, TRUE, TRUE, TRUE, now() - interval '75 days', 2, now() - interval '120 days');
+
+INSERT INTO intakes (id, pet_id, source, rescue_case_id, returned_handover_id, intake_at, reason, priority, initial_assessment, created_by) VALUES
+  (13, 12, 'RESCUE', 16, NULL, now() - interval '120 days', 'Bị bỏ rơi', 'STABLE', 'Khỏe, hơi gầy', 2);
+
+INSERT INTO adoption_applications (id, pet_id, applicant_id, housing_type, has_pet_experience, motivation,
+                                   status, review_note, reviewed_by, reviewed_at, submitted_at) VALUES
+  (11, 12, 6, 'HOUSE', TRUE, 'Nhà có sân, từng nuôi chó nhiều năm', 'HANDED_OVER', 'Phù hợp', 2, now() - interval '65 days', now() - interval '70 days');
+
+INSERT INTO handovers (id, application_id, pet_id, staff_id, handed_over_at, donation_amount, note, follow_up_status) VALUES
+  (4, 11, 12, 2, now() - interval '60 days', 300000, 'Bàn giao tại trung tâm', 'IN_PROGRESS');
+
+INSERT INTO follow_ups (handover_id, sequence_no, is_additional, due_date, status, result, contact_method,
+                        health_ok, housing_ok, commitment_ok, pet_present, owner_reachable, reason, performed_by, performed_at) VALUES
+  (4, 1, FALSE, current_date - 46, 'DONE',      'PASS', 'PHONE', TRUE, TRUE, TRUE, TRUE, TRUE, NULL, 2, now() - interval '46 days'),
+  (4, 2, FALSE, current_date,      'SCHEDULED', NULL,   NULL,    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+
+INSERT INTO status_histories (entity_type, entity_id, from_status, to_status, event, changed_by, changed_at) VALUES
+  ('PET', 12, NULL,               'IN_CARE',          'RESCUE_SUCCEEDED',     2, now() - interval '120 days'),
+  ('PET', 12, 'IN_CARE',          'AVAILABLE',        'ELIGIBILITY_PASSED',   2, now() - interval '75 days'),
+  ('PET', 12, 'AVAILABLE',        'PENDING_HANDOVER', 'APPLICATION_APPROVED', 2, now() - interval '65 days'),
+  ('PET', 12, 'PENDING_HANDOVER', 'ADOPTED',          'HANDED_OVER',          2, now() - interval '60 days'),
+  ('HANDOVER', 4,  NULL,          'IN_PROGRESS',      'HANDED_OVER',          2, now() - interval '60 days');
+
+-- Báo cáo gửi thử, nhân viên đánh dấu Không hợp lệ trong demo UC-07.
+INSERT INTO rescue_reports (id, code, reporter_name, reporter_phone, location_text, description, status, handled_by, created_at, handled_at) VALUES
+  (18, 'BC-X4TQ7E', 'Test', '0900000000', 'asdf', 'thử xem web có chạy không', 'NEW', NULL, now() - interval '15 minutes', NULL);
+
 PERFORM setval('users_id_seq',                 (SELECT max(id) FROM users));
 PERFORM setval('vet_clinics_id_seq',           (SELECT max(id) FROM vet_clinics));
 PERFORM setval('rescue_reports_id_seq',        (SELECT max(id) FROM rescue_reports));
@@ -220,7 +295,7 @@ PERFORM setval('intakes_id_seq',               (SELECT max(id) FROM intakes));
 PERFORM setval('vet_requests_id_seq',          (SELECT max(id) FROM vet_requests));
 PERFORM setval('adoption_applications_id_seq', (SELECT max(id) FROM adoption_applications));
 PERFORM setval('handovers_id_seq',             (SELECT max(id) FROM handovers));
-PERFORM setval('pet_code_seq',                 10);
+PERFORM setval('pet_code_seq',                 12);
 END
 $seed$;
 

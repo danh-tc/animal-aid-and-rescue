@@ -1,6 +1,9 @@
 package com.aar.common.storage;
 
+import com.aar.pet.Pet;
 import com.aar.pet.PetRepository;
+import com.aar.rescue.RescueReport;
+import com.aar.rescue.RescueReportRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.ByteArrayInputStream;
@@ -13,6 +16,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.LongFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -30,12 +36,15 @@ public class DevPhotoSeeder implements ApplicationRunner {
     private static final String BASE = "dev-photos/";
 
     private final PetRepository pets;
+    private final RescueReportRepository reports;
     private final AttachmentRepository attachments;
     private final StorageService storage;
     private final ObjectMapper json;
 
-    public DevPhotoSeeder(PetRepository pets, AttachmentRepository attachments, StorageService storage, ObjectMapper json) {
+    public DevPhotoSeeder(PetRepository pets, RescueReportRepository reports, AttachmentRepository attachments,
+                          StorageService storage, ObjectMapper json) {
         this.pets = pets;
+        this.reports = reports;
         this.attachments = attachments;
         this.storage = storage;
         this.json = json;
@@ -47,15 +56,27 @@ public class DevPhotoSeeder implements ApplicationRunner {
         if (!manifest.exists()) {
             return;
         }
-        JsonNode petsNode;
+        JsonNode root;
         try (InputStream in = manifest.getInputStream()) {
-            petsNode = json.readTree(in).path("pets");
+            root = json.readTree(in);
         }
+        int petCount = seed(root.path("pets"), AttachmentOwner.PET,
+            code -> pets.findByCode(code).map(Pet::getId), attachments::findByPetIdOrderById);
+        int reportCount = seed(root.path("reports"), AttachmentOwner.RESCUE_REPORT,
+            code -> reports.findByCode(code).map(RescueReport::getId), attachments::findByReportIdOrderById);
+        if (petCount + reportCount > 0) {
+            log.info("Đã gắn ảnh mẫu cho {} thú và {} báo cáo trong dữ liệu dev", petCount, reportCount);
+        }
+    }
+
+    /** Attaches the listed photos to each owner found by code, skipping owners that already have attachments. */
+    private int seed(JsonNode node, AttachmentOwner owner, Function<String, Optional<Long>> idByCode,
+                     LongFunction<List<Attachment>> existing) throws IOException {
         int seeded = 0;
-        for (Iterator<Map.Entry<String, JsonNode>> it = petsNode.fields(); it.hasNext(); ) {
+        for (Iterator<Map.Entry<String, JsonNode>> it = node.fields(); it.hasNext(); ) {
             Map.Entry<String, JsonNode> entry = it.next();
-            var pet = pets.findByCode(entry.getKey());
-            if (pet.isEmpty() || !attachments.findByPetIdOrderById(pet.get().getId()).isEmpty()) {
+            Optional<Long> id = idByCode.apply(entry.getKey());
+            if (id.isEmpty() || !existing.apply(id.get()).isEmpty()) {
                 continue;
             }
             List<MultipartFile> files = new ArrayList<>();
@@ -65,12 +86,10 @@ public class DevPhotoSeeder implements ApplicationRunner {
                     files.add(new BytesFile(name.asText(), in.readAllBytes()));
                 }
             }
-            storage.store(AttachmentOwner.PET, pet.get().getId(), files);
+            storage.store(owner, id.get(), files);
             seeded++;
         }
-        if (seeded > 0) {
-            log.info("Đã gắn ảnh mẫu cho {} thú trong dữ liệu dev", seeded);
-        }
+        return seeded;
     }
 
     private record BytesFile(String name, byte[] bytes) implements MultipartFile {

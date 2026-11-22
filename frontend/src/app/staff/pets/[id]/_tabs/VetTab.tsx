@@ -106,7 +106,7 @@ export function VetTab({ pet, onChanged }: { pet: PetDetail; onChanged: () => vo
               ))}
             </select>
           </Field>
-          <Field label="Hình thức" required hint="Nếu chọn nội trú, vị trí hiện tại của thú sẽ đổi thành cơ sở thú y.">
+          <Field label="Hình thức" required hint="Nếu chọn lưu trú, vị trí hiện tại của thú sẽ đổi thành cơ sở thú y.">
             <select value={form.careMode} onChange={(e) => setForm({ ...form, careMode: e.target.value as CareMode })}>
               <option value="OUTPATIENT">{CARE_MODE.OUTPATIENT}</option>
               <option value="INPATIENT">{CARE_MODE.INPATIENT}</option>

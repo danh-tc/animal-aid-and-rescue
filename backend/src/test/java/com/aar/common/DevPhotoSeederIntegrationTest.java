@@ -24,4 +24,11 @@ class DevPhotoSeederIntegrationTest extends IntegrationTestBase {
         assertThat(getJson("/api/staff/pets/1", STAFF, 200).get("photos")).hasSize(3);
         getJson("/api/public/pets/1", null, 404);
     }
+
+    @Test
+    void seedReportsHavePhotos() throws Exception {
+        assertThat(getJson("/api/staff/rescue-reports/2", STAFF, 200).get("photos")).hasSize(1);
+        assertThat(getJson("/api/staff/rescue-reports/6", STAFF, 200).get("photos")).hasSize(1);
+        assertThat(getJson("/api/staff/rescue-reports/1", STAFF, 200).get("photos")).isEmpty();
+    }
 }

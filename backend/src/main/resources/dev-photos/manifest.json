@@ -35,6 +35,9 @@
     "TH-2026-0008": [
       "ti-1.jpg",
       "ti-2.jpg"
+    ],
+    "TH-2026-0011": [
+      "pool-dog-7.jpg"
     ]
   },
   "pool": {
@@ -107,5 +110,13 @@
       "source": "Kaggle Dogs vs. Cats (Asirra, Microsoft Research) qua github.com/laxmimerit/dog-cat-full-dataset"
     }
   ],
-  "note": "Ảnh chỉ dùng cho dữ liệu demo của đồ án (profile dev), không dùng cho sản phẩm thật."
+  "note": "Ảnh chỉ dùng cho dữ liệu demo của đồ án (profile dev), không dùng cho sản phẩm thật.",
+  "reports": {
+    "BC-Q2W7EC": [
+      "pool-dog-6.jpg"
+    ],
+    "BC-H4T8WX": [
+      "pool-cat-6.jpg"
+    ]
+  }
 }

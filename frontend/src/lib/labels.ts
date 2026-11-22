@@ -34,7 +34,7 @@ export const SEX: Record<Sex, string> = { MALE: "Đực", FEMALE: "Cái", UNKNOW
 export const ROLE: Record<Role, string> = { ADOPTER: "Người nhận nuôi", STAFF: "Nhân viên", MANAGER: "Quản lý" };
 export const AREA: Record<PetArea, string> = { QUARANTINE: "Khu cách ly", GENERAL: "Khu chung" };
 export const HOUSING: Record<HousingType, string> = { HOUSE: "Nhà riêng", APARTMENT: "Chung cư", OTHER: "Khác" };
-export const CARE_MODE: Record<CareMode, string> = { OUTPATIENT: "Khám ngoại trú", INPATIENT: "Nội trú tại cơ sở" };
+export const CARE_MODE: Record<CareMode, string> = { OUTPATIENT: "Khám ngoại trú", INPATIENT: "Lưu trú tại cơ sở" };
 export const INTAKE_SOURCE: Record<IntakeSource, string> = {
   RESCUE: "Cứu hộ",
   RETURN: "Trả lại hoặc thu hồi",
